@@ -1,4 +1,4 @@
-package com.example.GTFparser;
+package com.example.GTFreader;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -17,13 +17,12 @@ public class Gene {
     public Gene(String geneID, String geneName, String chr, char strand){
         this.geneID = geneID;
         this.transcripts = new HashMap<>();
-        this.numCDS = new HashSet<>();
         this.geneName = geneName;
         this.chr = chr;
         this.strand = strand;
     }
     public Transcript addTranscript(String transcriptID){
-        return this.transcripts.computeIfAbsent(transcriptID, k -> new Transcript(geneID, k, chr, strand));
+        return this.transcripts.computeIfAbsent(transcriptID, k -> new Transcript(k, chr, strand));
     }
 
     //-----------------setters-----------------//
@@ -58,6 +57,10 @@ public class Gene {
 
     public int getAnnotatedTranscripts(){
         return this.transcripts.size();
+    }
+
+    public HashMap<String, Transcript> getTranscripts() {
+        return transcripts;
     }
 
     @Override

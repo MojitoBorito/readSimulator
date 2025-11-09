@@ -1,4 +1,4 @@
-package com.example.GTFparser;
+package com.example.GTFreader;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -6,19 +6,16 @@ import java.io.IOException;
 import java.util.HashMap;
 
 
-public class GTF {
+public class Genome {
     String filePath;
     HashMap<String,Gene> genes;
 
-    public GTF(String filePath){
+    public Genome(String filePath){
         this.filePath = filePath;
         this.genes = new HashMap<>();
     }
 
     public void parseGTF() throws IOException {
-        int gene_num = 0;
-        int cds_num = 0;
-        int transcript_num = 0;
         BufferedReader gtf = new BufferedReader(new FileReader(filePath), 65536);
         String line;
         String[] fields;
@@ -26,18 +23,9 @@ public class GTF {
             if (line.startsWith("#")) continue;
             fields = line.split("\t");
             switch (fields[2]){
-                case "gene" -> {
-                    parseGene(fields);
-                    gene_num++;
-                }
-                case "transcript" -> {
-                    parseTranscript(fields);
-                    transcript_num++;
-                }
-                case "CDS" -> {
-                    parseCDS(fields);
-                    cds_num++;
-                }
+                case "gene" -> parseGene(fields);
+                case "transcript" -> parseTranscript(fields);
+                case "exon" -> parseExon(fields);
             }
         }
         gtf.close();
@@ -88,26 +76,18 @@ public class GTF {
         transcript.setEnd(end);
     }
 
-    public void parseCDS(String[] fields){
+    public void parseExon(String[] fields){
         String chr =  fields[0];
         int start = Integer.parseInt(fields[3]);
         int end = Integer.parseInt(fields[4]);
         char strand = fields[6].charAt(0);
         String geneID = extractParam(fields[fields.length-1], "gene_id");
         String transcript_id = extractParam(fields[fields.length-1], "transcript_id");
-        String proteinID = extractParam(fields[fields.length-1], "protein_id");
         String geneName = extractParam(fields[fields.length-1], "gene_name");
-        if (proteinID == null){
-            proteinID = extractParam(fields[fields.length-1], "ccdsid");
-        }
-        if (proteinID == null){
-            proteinID = extractParam(fields[fields.length-1], "ccds_id");
-        }if(proteinID == null) return;
         Gene gene = this.genes.computeIfAbsent(geneID, k -> new Gene(k, geneName, chr, strand));
         Transcript transcript = gene.addTranscript(transcript_id);
-        CDS cds = new CDS(geneID, transcript_id, proteinID, start, end, strand, chr);
-        gene.numCDS.add(proteinID);
-        transcript.appendCDS(cds);
+        Exon exon = new Exon(start, end, strand, chr);
+        transcript.appendExon(exon);
         //System.out.println(cds);
     }
 
@@ -117,9 +97,9 @@ public class GTF {
         for (Gene gene: this.genes.values()){
             sb.append("gene_id: ").append(gene.geneID).append("\t").append("num_trans: ").append(gene.getAnnotatedTranscripts()).append("\t").append("num_cds: ").append(gene.getAnnotatedCDS()).append("\n");
             for (Transcript transcript: gene.transcripts.values()){
-                sb.append("transcript_id: ").append(transcript.transcriptID).append("\t").append("num_cds: ").append(transcript.cdsVec.size()).append("\n");
-                for (CDS cds: transcript.cdsVec){
-                    sb.append("cds_protein_id: ").append(cds.proteinID).append("\n");
+                sb.append("transcript_id: ").append(transcript.transcriptID).append("\t").append("num_cds: ").append(transcript.exonVec.size()).append("\n");
+                for (Exon exon: transcript.exonVec){
+                    sb.append("exon").append("\n");
                 }
             }
         }

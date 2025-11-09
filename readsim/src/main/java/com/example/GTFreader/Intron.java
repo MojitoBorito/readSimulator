@@ -1,18 +1,14 @@
-package com.example.GTFparser;
+package com.example.GTFreader;
 
 import java.util.Objects;
 
 public class Intron {
-    String geneID;
-    String transcriptID;
     int start;
     int end;
     String chr;
     char strand;
 
-    public Intron(String geneID, String transcriptID, int start, int end, String chr,char strand) {
-        this.geneID = geneID;
-        this.transcriptID = transcriptID;
+    public Intron(int start, int end, String chr,char strand) {
         this.start = start;
         this.end = end + 1;
         this.chr = chr;
