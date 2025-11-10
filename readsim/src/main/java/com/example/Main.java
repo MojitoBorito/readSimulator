@@ -32,16 +32,18 @@ public class Main {
 
 
     public static void main(String[] args) throws IOException {
-        Genome gtf = new Genome("/home/mojito/Desktop/Projects/Gobi/readsimulator/readsim/simple.gtf");
-        gtf.parseGTF();
-        ReadFastaSeq fastaSeq = new ReadFastaSeq("/home/mojito/Desktop/Projects/Gobi/readsimulator/readsim/simple.fa.fai",
-                "/home/mojito/Desktop/Projects/Gobi/readsimulator/readsim/simple.fa");
-        ArrayList<Transcript> list = new ArrayList<>();
+        Genome gtf = new Genome("/home/mojito/Desktop/Projects/Data/Homo_sapiens.GRCh37.75.gtf");
+        gtf.readGTF();
+        ReadCounts counts = new ReadCounts("/home/mojito/Desktop/Projects/Data/simul.readcons", gtf);
+        counts.readCounts();
+        ReadFastaSeq fastaSeq = new ReadFastaSeq("/home/mojito/Desktop/Projects/Data/Homo_sapiens.GRCh37.75.dna.toplevel.fa.fai",
+                "/home/mojito/Desktop/Projects/Data/Homo_sapiens.GRCh37.75.dna.toplevel.fa");
+        /*ArrayList<Transcript> list = new ArrayList<>();
         for (Gene g: gtf.getGenes().values()){
             list.addAll(g.getTranscripts().values());
-        }
-        fastaSeq.getSequences(list);
-        for (Transcript t: list){
+        }*/
+        fastaSeq.getSequences(counts.getTranscripts());
+        for (Transcript t: counts.getTranscripts()) {
             System.out.println(t);
         }
     }

@@ -12,7 +12,6 @@ public class Gene {
     char strand;
     String chr;
     HashMap<String, Transcript> transcripts;
-    HashSet<String> numCDS;
 
     public Gene(String geneID, String geneName, String chr, char strand){
         this.geneID = geneID;
@@ -51,9 +50,6 @@ public class Gene {
         this.strand = strand;
     }
 
-    public int getAnnotatedCDS(){
-        return this.numCDS.size();
-    }
 
     public int getAnnotatedTranscripts(){
         return this.transcripts.size();

@@ -15,7 +15,7 @@ public class Genome {
         this.genes = new HashMap<>();
     }
 
-    public void parseGTF() throws IOException {
+    public void readGTF() throws IOException {
         BufferedReader gtf = new BufferedReader(new FileReader(filePath), 65536);
         String line;
         String[] fields;
@@ -95,7 +95,7 @@ public class Genome {
     public String toString() {
         StringBuilder sb = new StringBuilder();
         for (Gene gene: this.genes.values()){
-            sb.append("gene_id: ").append(gene.geneID).append("\t").append("num_trans: ").append(gene.getAnnotatedTranscripts()).append("\t").append("num_cds: ").append(gene.getAnnotatedCDS()).append("\n");
+            sb.append("gene_id: ").append(gene.geneID).append("\t").append("num_trans: ").append(gene.getAnnotatedTranscripts()).append("\t").append("num_cds: ").append("\n");
             for (Transcript transcript: gene.transcripts.values()){
                 sb.append("transcript_id: ").append(transcript.transcriptID).append("\t").append("num_cds: ").append(transcript.exonVec.size()).append("\n");
                 for (Exon exon: transcript.exonVec){

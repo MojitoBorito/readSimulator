@@ -19,9 +19,11 @@ public class ReadCounts {
     public ReadCounts(String transFile, Genome genome){
         this.transFile = transFile;
         this.genome = genome;
+        transCounts = new HashMap<>();
+        transcripts = new ArrayList<>();
     }
 
-    public void parseCounts() throws IOException {
+    public void readCounts() throws IOException {
         BufferedReader reader = new BufferedReader(new FileReader(transFile));
         String line;
         String[] fields;
@@ -50,4 +52,7 @@ public class ReadCounts {
         reader.close();
     }
 
+    public ArrayList<Transcript> getTranscripts() {
+        return transcripts;
+    }
 }
