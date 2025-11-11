@@ -42,8 +42,6 @@ public class ReadSimulator {
         int rwEnd;
         int fwLength;
         int rwLength;
-        int tranStart;
-        int localStart;
         boolean fwFound;
         boolean rwFound;
         StringBuilder fwMut =  new StringBuilder();
@@ -66,7 +64,7 @@ public class ReadSimulator {
                     sequence = transcript.getSequence();
                     do {
                         frLength = (int) Math.round(nd.sample());
-                    } while (frLength < readLength || frLength > sequence.length);
+                    } while (frLength < readLength || frLength >= sequence.length);
                     fwStart = rand.nextInt(sequence.length - frLength);
                     fwEnd = fwStart + readLength;
                     rwStart = fwStart + frLength - readLength;
@@ -85,8 +83,8 @@ public class ReadSimulator {
                     else {
                         rwRead = BaseManipulation.getFwRead(sequence, fwStart, fwEnd, readLength, rand, mutRate, rwMut);
                         fwRead = BaseManipulation.getRwRead(sequence, rwStart, rwEnd, readLength, rand, mutRate, fwMut);
-                        line.append(sequence.length-rwStart).append('-').append(sequence.length-rwEnd).append('\t');
-                        line.append(sequence.length-fwStart).append('-').append(sequence.length-fwEnd).append('\t');
+                        line.append(sequence.length-rwEnd).append('-').append(sequence.length-rwStart).append('\t');
+                        line.append(sequence.length-fwEnd).append('-').append(sequence.length-fwStart).append('\t');
                         temp1 = rwStart;
                         temp2 =  rwEnd;
                         rwStart = fwStart;
@@ -102,49 +100,48 @@ public class ReadSimulator {
                     rwExonsVisited = 0;
                     for (Exon exon: transcript.getExonVec()){
                         exonLength = exon.getEnd()-exon.getStart()+1;
-                        if (!fwFound && fwStart >= fwExonsVisited && fwStart < fwExonsVisited + exonLength && fwLength > 0){
+                        if (!fwFound && fwStart >= fwExonsVisited && fwStart < fwExonsVisited + exonLength && fwLength > 0){  //finding the start of the read for fw
                             fwFound = true;
-                            fwRegion.append(exon.getStart() + fwStart + 1 - fwExonsVisited);
+                            fwRegion.append(exon.getStart() + fwStart - fwExonsVisited);
                             fwRegion.append('-');
                             if (fwStart + fwLength < fwExonsVisited + exonLength){
-                                fwRegion.append(exon.getStart() + fwStart + 1 - fwExonsVisited + readLength);
+                                fwRegion.append(exon.getStart() + fwStart - fwExonsVisited + fwLength);
                                 fwLength = 0;
                                 fwFound = false;
                             } else {
                                 fwRegion.append(exon.getEnd()+1);
-                                fwLength -= exonLength;
+                                fwLength -= exonLength - (fwStart - fwExonsVisited);
                             }
-                        } else if (fwFound && fwLength > 0) {
+                        } else if (fwFound && fwLength > 0) { //first start of read found for fw
                             fwRegion.append("|");
                             fwRegion.append(exon.getStart());
                             fwRegion.append('-');
-                            if (fwStart + fwLength < fwExonsVisited + exonLength){
-                                fwRegion.append(exon.getStart() + fwStart + 1 - fwExonsVisited + readLength);
+                            if (exon.getEnd() >= exon.getStart() + fwLength){
+                                fwRegion.append(exon.getStart() + fwLength);
                                 fwLength = 0;
-                                fwFound = false;
                             } else {
                                 fwRegion.append(exon.getEnd()+1);
                                 fwLength -= exonLength;
                             }
-                        }
-                        if (!rwFound && rwStart >= rwExonsVisited && rwStart < rwExonsVisited + exonLength && rwLength > 0){
+                        } //Reverse read here
+                        if (!rwFound && rwStart >= rwExonsVisited && rwStart < rwExonsVisited + exonLength && rwLength > 0){ //finding start of read
                             rwFound = true;
-                            rwRegion.append(exon.getStart() + rwStart + 1 - rwExonsVisited);
+                            rwRegion.append(exon.getStart() + rwStart - rwExonsVisited);
                             rwRegion.append('-');
                             if (rwStart + rwLength < rwExonsVisited + exonLength){
-                                rwRegion.append(exon.getStart() + rwStart + 1 - rwExonsVisited + readLength);
+                                rwRegion.append(exon.getStart() + rwStart - rwExonsVisited + rwLength);
                                 rwLength = 0;
                                 rwFound = false;
                             } else {
                                 rwRegion.append(exon.getEnd()+1);
-                                rwLength -= exonLength;
+                                rwLength -= exonLength - (rwStart - rwExonsVisited);
                             }
-                        } else if (rwFound && rwLength > 0) {
+                        } else if (rwFound && rwLength > 0) { //start found looping further.
                             rwRegion.append("|");
                             rwRegion.append(exon.getStart());
                             rwRegion.append('-');
-                            if (rwStart + rwLength < rwExonsVisited + exonLength){
-                                rwRegion.append(exon.getStart() + rwStart + 1 - rwExonsVisited + readLength);
+                            if (exon.getEnd() >= exon.getStart() + rwLength){
+                                rwRegion.append(exon.getStart() + rwLength);
                                 rwLength = 0;
                                 rwFound = false;
                             } else {
@@ -154,12 +151,6 @@ public class ReadSimulator {
                         }
                         fwExonsVisited += exonLength;
                         rwExonsVisited += exonLength;
-                    }
-                    if (fwRegion.isEmpty()){
-                        System.out.println("here");
-                    }
-                    if (rwRegion.isEmpty()){
-                        System.out.println("here");
                     }
                     line.append(fwRegion).append('\t');
                     line.append(rwRegion).append('\t');
