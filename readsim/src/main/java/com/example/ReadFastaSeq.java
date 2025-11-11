@@ -28,6 +28,7 @@ public class ReadFastaSeq {
         return Integer.compare(startA, startB);
     };
 
+
     public ReadFastaSeq(String indexFile, String fastaFile) throws IOException {
         this.indexFile = indexFile;
         this.fastaFile = fastaFile;
@@ -51,7 +52,6 @@ public class ReadFastaSeq {
             totalLength += (exon.getEnd() - exon.getStart() + 1);
         }
         if (totalLength == 0) {
-            transcript.setSequence("");
             return;
         }
         byte[] sequence = new byte[totalLength];
@@ -61,11 +61,7 @@ public class ReadFastaSeq {
             getSequenceExon(exon, raf, sequence, seqStart, exonLen);
             seqStart += exonLen;
         }
-        if (transcript.getStrand() == '-') {
-            reverseComplement(sequence, totalLength);
-        }
-
-        transcript.setSequence(new String(sequence, 0, totalLength));
+        transcript.setSequence(sequence);
     }
 
     public void getSequenceExon(Exon exon, RandomAccessFile raf, byte[] sequence, int seqStart, int exonLength) throws IOException {
@@ -92,28 +88,6 @@ public class ReadFastaSeq {
                 sequence[writePos++] = b;
             }
         }
-    }
-
-    public void reverseComplement(byte[] seq, int length) {
-        for (int i = 0; i < length / 2; i++) {
-            int j = length - 1 - i;
-            byte temp = complement(seq[i]);
-            seq[i] = complement(seq[j]);
-            seq[j] = temp;
-        }
-        if (length % 2 == 1) {
-            seq[length / 2] = complement(seq[length / 2]);
-        }
-    }
-
-    public byte complement(byte base) {
-        return switch (base) {
-            case 'A', 'a' -> (byte)'T';
-            case 'T', 't' -> (byte)'A';
-            case 'G', 'g' -> (byte)'C';
-            case 'C', 'c' -> (byte)'G';
-            default -> base;
-        };
     }
 
     public void parseIndex() throws IOException {

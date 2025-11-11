@@ -1,7 +1,6 @@
 package com.example.GTFreader;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Objects;
 
 public class Gene {
@@ -21,7 +20,7 @@ public class Gene {
         this.strand = strand;
     }
     public Transcript addTranscript(String transcriptID){
-        return this.transcripts.computeIfAbsent(transcriptID, k -> new Transcript(k, chr, strand));
+        return this.transcripts.computeIfAbsent(transcriptID, k -> new Transcript(geneID, k, chr, strand));
     }
 
     //-----------------setters-----------------//

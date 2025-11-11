@@ -2,6 +2,7 @@
   <dictionary name="project">
     <words>
       <w>fasta</w>
+      <w>mappinginfo</w>
     </words>
   </dictionary>
 </component>

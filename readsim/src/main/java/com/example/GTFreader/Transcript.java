@@ -6,6 +6,7 @@ import java.util.Objects;
 
 public class Transcript {
     String transcriptID;
+    String GeneID;
     int start;
     int end;
     char strand;
@@ -13,14 +14,14 @@ public class Transcript {
     ArrayList<Exon> exonVec;
     //ArrayList<Intron> intronVec;
     boolean sorted = false;
-    String sequence;
+    byte[] sequence;
 
     public static final Comparator<Transcript> chrExonComparator =
             Comparator.comparing((Transcript t) -> t.chr)
                     .thenComparingInt(Transcript::getFirstExonStart);
 
-
-    public Transcript(String transcriptID, String chr, char strand ){
+    public Transcript(String GeneID, String transcriptID, String chr, char strand ){
+        this.GeneID = GeneID;
         this.transcriptID = transcriptID;
         this.chr = chr;
         this.strand = strand;
@@ -79,10 +80,10 @@ public class Transcript {
         return exonVec;
     }
 
-    public String getSequence() {
+    public byte[] getSequence() {
         return sequence;
     }
-    public void setSequence(String sequence) {
+    public void setSequence(byte[] sequence) {
         this.sequence = sequence;
     }
 
@@ -100,6 +101,10 @@ public class Transcript {
 
     public String getTranscriptID() {
         return transcriptID;
+    }
+
+    public String getGeneID() {
+        return GeneID;
     }
 
     @Override
