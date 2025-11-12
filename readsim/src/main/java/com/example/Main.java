@@ -26,10 +26,14 @@ public class Main {
         String odFile = cmdParser.getValue("-od");
         String fastaFile = cmdParser.getValue("-fasta");
         String fastaIndexFile = cmdParser.getValue("-fidx");
+
+        long start = System.nanoTime();
         Genome gtf = new Genome(gtfFile);
         gtf.readGTF();
         ReadCounts counts = new ReadCounts(readCounts, gtf);
         counts.readCounts();
+        long end = System.nanoTime();
+        System.out.println("reading: " + (end - start) / 1_000_000_000.0 + " s");
         ReadFastaSeq fastaSeq = new ReadFastaSeq(fastaIndexFile, fastaFile);
         fastaSeq.getSequences(counts.getTranscripts());
         ReadSimulator simulator = new ReadSimulator(counts, frlength, sd, readLength, mutRate, odFile);
