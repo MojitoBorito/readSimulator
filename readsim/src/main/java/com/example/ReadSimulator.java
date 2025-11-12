@@ -197,8 +197,8 @@ public class ReadSimulator {
             e.printStackTrace();
             throw new RuntimeException(e);
         }
-        System.out.println("simulating: "+totalSim+" s");
-        System.out.println("writing: "+totalWrite+" s");
+        System.out.print(totalSim+"\t");
+        System.out.print(totalWrite+"\n");
     }
 
 }
