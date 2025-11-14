@@ -39,7 +39,7 @@ public class Main {
         ReadSimulator simulator = new ReadSimulator(counts, frlength, sd, readLength, mutRate, odFile);
         simulator.simulate();
         long last = System.nanoTime();
-        System.out.print((last - start) / 1_000_000_000.0 + "\t");
+        System.out.println((last - start) / 1_000_000_000.0 + "\t");
     }
 
 }
