@@ -9,6 +9,8 @@ import java.io.IOException;
 public class Main {
 
     public static void main(String[] args) throws IOException {
+        long start = System.nanoTime();
+
         CmdParser cmdParser = new CmdParser("-length", "-frlength", "-SD",
                 "-readcounts", "-mutationrate", "-fasta", "-fidx", "-gtf", "-od");
         cmdParser.setMandatory("-length", "-frlength", "-SD",
@@ -27,7 +29,6 @@ public class Main {
         String fastaFile = cmdParser.getValue("-fasta");
         String fastaIndexFile = cmdParser.getValue("-fidx");
 
-        long start = System.nanoTime();
         Genome gtf = new Genome(gtfFile);
         gtf.readGTF();
         ReadCounts counts = new ReadCounts(readCounts, gtf);
