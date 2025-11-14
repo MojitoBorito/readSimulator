@@ -66,7 +66,7 @@ public class BaseManipulation {
     }
 
     public static char mutate(byte base, Random rand, double mutRate, StringBuilder builder, int index) {
-        if (rand.nextDouble(100d) < mutRate){
+        if (rand.nextInt(10000) < (int)(mutRate*100)){
             if (!builder.isEmpty()) builder.append(",");
             builder.append(index);
             return randomBaseExcept(base, rand);
