@@ -20,12 +20,12 @@ public class ReadSimulator {
     double mutRate;
     String outputDir;
     Random rand;
-    /*long startSim;
+    long startSim;
     long endSim;
     double totalSim;
     long startWrite;
     long endWrite;
-    double totalWrite;*/
+    double totalWrite;
 
     public ReadSimulator(ReadCounts readCounts, int mean, int sd, int readLength, double mutRate,  String outputDir) {
         this.readCounts = readCounts;
@@ -67,7 +67,7 @@ public class ReadSimulator {
             mapInfo.write("readid\tchr\tgene\ttranscript\tt_fw_regvec\tt_rw_regvec\tfw_regvec\trw_regvec\tfw_mut\trw_mut\n");
             for (Transcript transcript : readCounts.transcripts) {
                 for (int i = 0; i < readCounts.transCounts.get(transcript.getTranscriptID()); i++){
-                    //startSim = System.nanoTime();
+                    startSim = System.nanoTime();
                     sequence = transcript.getSequence();
                     do {
                         frLength = (int) Math.round(nd.sample());
@@ -159,10 +159,10 @@ public class ReadSimulator {
                         fwExonsVisited += exonLength;
                         rwExonsVisited += exonLength;
                     }
-                    //endSim = System.nanoTime();
-                    //totalSim += (endSim - startSim) / 1_000_000_000.0;
+                    endSim = System.nanoTime();
+                    totalSim += (endSim - startSim) / 1_000_000_000.0;
 
-                    //startWrite =  System.nanoTime();
+                    startWrite =  System.nanoTime();
                     line.append(fwRegion).append('\t');
                     line.append(rwRegion).append('\t');
                     line.append(fwMut).append('\t');
@@ -183,8 +183,8 @@ public class ReadSimulator {
                     line.append("I".repeat(readLength)).append('\n');
                     rwFastq.write(line.toString());
 
-                    //endWrite = System.nanoTime();
-                    //totalWrite += (endWrite - startWrite) / 1_000_000_000.0;
+                    endWrite = System.nanoTime();
+                    totalWrite += (endWrite - startWrite) / 1_000_000_000.0;
                     line.setLength(0);
                     fwMut.setLength(0);
                     rwMut.setLength(0);
@@ -197,8 +197,8 @@ public class ReadSimulator {
             e.printStackTrace();
             throw new RuntimeException(e);
         }
-        //System.out.print(totalSim+"\t");
-        //System.out.print(totalWrite+"\n");
+        System.out.print(totalSim+"\t");
+        System.out.print(totalWrite+"\n");
     }
 
 }
