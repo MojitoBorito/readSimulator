@@ -17,7 +17,7 @@ public class ReadSimulator {
     ReadCounts readCounts;
     NormalDistribution nd;
     int readLength;
-    double mutRate;
+    int mutRate;
     String outputDir;
     Random rand;
     long startSim;
@@ -27,7 +27,7 @@ public class ReadSimulator {
     long endWrite;
     double totalWrite;
 
-    public ReadSimulator(ReadCounts readCounts, int mean, int sd, int readLength, double mutRate,  String outputDir) {
+    public ReadSimulator(ReadCounts readCounts, int mean, int sd, int readLength, int mutRate,  String outputDir) {
         this.readCounts = readCounts;
         this.mutRate = mutRate;
         this.readLength = readLength;

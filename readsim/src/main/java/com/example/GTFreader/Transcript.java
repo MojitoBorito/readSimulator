@@ -16,10 +16,6 @@ public class Transcript {
     boolean sorted = false;
     byte[] sequence;
 
-    public static final Comparator<Transcript> chrExonComparator =
-            Comparator.comparing((Transcript t) -> t.chr)
-                    .thenComparingInt(Transcript::getFirstExonStart);
-
     public Transcript(String GeneID, String transcriptID, String chr, char strand ){
         this.GeneID = GeneID;
         this.transcriptID = transcriptID;

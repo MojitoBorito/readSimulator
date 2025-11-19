@@ -46,7 +46,7 @@ public class BaseManipulation {
         };
     }
 
-    public static char[] getRwRead(byte[] seq, int start, int end, int readLength, Random rand, double mutRate, StringBuilder builder) {
+    public static char[] getRwRead(byte[] seq, int start, int end, int readLength, Random rand, int mutRate, StringBuilder builder) {
         char[] read = new char[readLength];
         int c = 0;
         for (int i = end-1; i >= start; i--) {
@@ -55,7 +55,7 @@ public class BaseManipulation {
         }
         return read;
     }
-    public static char[] getFwRead(byte[] seq, int start, int end, int readLength, Random rand, double mutRate, StringBuilder builder) {
+    public static char[] getFwRead(byte[] seq, int start, int end, int readLength, Random rand, int mutRate, StringBuilder builder) {
         char[] read = new char[readLength];
         int c = 0;
         for (int i = start; i < end; i++){
@@ -65,8 +65,8 @@ public class BaseManipulation {
         return read;
     }
 
-    public static char mutate(byte base, Random rand, double mutRate, StringBuilder builder, int index) {
-        if (rand.nextInt(10000) < (int)(mutRate*100)){
+    public static char mutate(byte base, Random rand, int mutRate, StringBuilder builder, int index) {
+        if (rand.nextInt(10000) < mutRate){
             if (!builder.isEmpty()) builder.append(",");
             builder.append(index);
             return randomBaseExcept(base, rand);
