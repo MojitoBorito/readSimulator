@@ -60,9 +60,9 @@ public class ReadSimulator {
         int exonLength;
         int temp1;
         int temp2;
-        try(BufferedWriter fwFastq = new BufferedWriter(new FileWriter(outputDir+"/fw.fastq"));
-            BufferedWriter rwFastq = new BufferedWriter(new FileWriter(outputDir+"/rw.fastq"));
-            BufferedWriter mapInfo = new BufferedWriter(new FileWriter(outputDir+"/read.mappinginfo")))
+        try(BufferedWriter fwFastq = new BufferedWriter(new FileWriter(outputDir+"/fw.fastq"), 65536);
+            BufferedWriter rwFastq = new BufferedWriter(new FileWriter(outputDir+"/rw.fastq"), 65536);
+            BufferedWriter mapInfo = new BufferedWriter(new FileWriter(outputDir+"/read.mappinginfo"), 65536))
         {
             mapInfo.write("readid\tchr\tgene\ttranscript\tt_fw_regvec\tt_rw_regvec\tfw_regvec\trw_regvec\tfw_mut\trw_mut\n");
             for (Transcript transcript : readCounts.transcripts) {

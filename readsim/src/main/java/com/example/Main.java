@@ -33,10 +33,10 @@ public class Main {
         gtf.readGTF();
         ReadCounts counts = new ReadCounts(readCounts, gtf);
         counts.readCounts();
-        long end = System.nanoTime();
-        System.out.print((end - start) / 1_000_000_000.0 + "\t");
         ReadFastaSeq fastaSeq = new ReadFastaSeq(fastaIndexFile, fastaFile);
         fastaSeq.getSequences(counts.getTranscripts());
+        long end = System.nanoTime();
+        System.out.print((end - start) / 1_000_000_000.0 + "\t");
         ReadSimulator simulator = new ReadSimulator(counts, frlength, sd, readLength, (int)(mutRate*100), odFile);
         simulator.simulate();
         long last = System.nanoTime();
