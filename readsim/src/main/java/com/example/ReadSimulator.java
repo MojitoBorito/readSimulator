@@ -54,12 +54,15 @@ public class ReadSimulator {
         StringBuilder rwMut =  new StringBuilder();
         StringBuilder fwRegion = new StringBuilder();
         StringBuilder rwRegion = new StringBuilder();
-        StringBuilder line = new StringBuilder();
+        StringBuilder readInfo = new StringBuilder();
+        StringBuilder fwReads = new StringBuilder();
+        StringBuilder rwReads = new StringBuilder();
         int fwExonsVisited;
         int rwExonsVisited;
         int exonLength;
         int temp1;
         int temp2;
+        int flushThresh = 2_000_000;
         try(BufferedWriter fwFastq = new BufferedWriter(new FileWriter(outputDir+"/fw.fastq"), 65536);
             BufferedWriter rwFastq = new BufferedWriter(new FileWriter(outputDir+"/rw.fastq"), 65536);
             BufferedWriter mapInfo = new BufferedWriter(new FileWriter(outputDir+"/read.mappinginfo"), 65536))
@@ -77,21 +80,21 @@ public class ReadSimulator {
                     rwStart = fwStart + frLength - readLength;
                     rwEnd = fwStart + frLength;
 
-                    line.append(id).append('\t');
-                    line.append(transcript.getChr()).append('\t');
-                    line.append(transcript.getGeneID()).append('\t');
-                    line.append(transcript.getTranscriptID()).append('\t');
+                    readInfo.append(id).append('\t');
+                    readInfo.append(transcript.getChr()).append('\t');
+                    readInfo.append(transcript.getGeneID()).append('\t');
+                    readInfo.append(transcript.getTranscriptID()).append('\t');
                     if (transcript.getStrand() == '+'){
                         fwRead = BaseManipulation.getFwRead(sequence, fwStart, fwEnd, readLength, rand, mutRate, fwMut);
                         rwRead = BaseManipulation.getRwRead(sequence, rwStart, rwEnd, readLength, rand, mutRate, rwMut);
-                        line.append(fwStart).append('-').append(fwEnd).append('\t');
-                        line.append(rwStart).append('-').append(rwEnd).append('\t');
+                        readInfo.append(fwStart).append('-').append(fwEnd).append('\t');
+                        readInfo.append(rwStart).append('-').append(rwEnd).append('\t');
                     }
                     else {
                         rwRead = BaseManipulation.getFwRead(sequence, fwStart, fwEnd, readLength, rand, mutRate, rwMut);
                         fwRead = BaseManipulation.getRwRead(sequence, rwStart, rwEnd, readLength, rand, mutRate, fwMut);
-                        line.append(sequence.length-rwEnd).append('-').append(sequence.length-rwStart).append('\t');
-                        line.append(sequence.length-fwEnd).append('-').append(sequence.length-fwStart).append('\t');
+                        readInfo.append(sequence.length-rwEnd).append('-').append(sequence.length-rwStart).append('\t');
+                        readInfo.append(sequence.length-fwEnd).append('-').append(sequence.length-fwStart).append('\t');
                         temp1 = rwStart;
                         temp2 =  rwEnd;
                         rwStart = fwStart;
@@ -163,36 +166,46 @@ public class ReadSimulator {
                     totalSim += (endSim - startSim) / 1_000_000_000.0;
 
                     startWrite =  System.nanoTime();
-                    line.append(fwRegion).append('\t');
-                    line.append(rwRegion).append('\t');
-                    line.append(fwMut).append('\t');
-                    line.append(rwMut).append('\n');
-                    mapInfo.write(line.toString());
+                    readInfo.append(fwRegion).append('\t');
+                    readInfo.append(rwRegion).append('\t');
+                    readInfo.append(fwMut).append('\t');
+                    readInfo.append(rwMut).append('\n');
 
-                    line.setLength(0);
-                    line.append('@').append(id).append('\n');
-                    line.append(fwRead).append('\n');
-                    line.append('+').append(id).append('\n');
-                    line.append("I".repeat(readLength)).append('\n');
-                    fwFastq.write(line.toString());
+                    fwReads.append('@').append(id).append('\n');
+                    fwReads.append(fwRead).append('\n');
+                    fwReads.append('+').append(id).append('\n');
+                    fwReads.append("I".repeat(readLength)).append('\n');
 
-                    line.setLength(0);
-                    line.append('@').append(id).append('\n');
-                    line.append(rwRead).append('\n');
-                    line.append('+').append(id).append('\n');
-                    line.append("I".repeat(readLength)).append('\n');
-                    rwFastq.write(line.toString());
+                    rwReads.append('@').append(id).append('\n');
+                    rwReads.append(rwRead).append('\n');
+                    rwReads.append('+').append(id).append('\n');
+                    rwReads.append("I".repeat(readLength)).append('\n');
 
                     endWrite = System.nanoTime();
                     totalWrite += (endWrite - startWrite) / 1_000_000_000.0;
-                    line.setLength(0);
                     fwMut.setLength(0);
                     rwMut.setLength(0);
                     fwRegion.setLength(0);
                     rwRegion.setLength(0);
                     id++;
+
+                    if (readInfo.length() > flushThresh) {
+                        mapInfo.write(readInfo.toString());
+                        readInfo.setLength(0);
+                    }
+                    if (fwReads.length() > flushThresh) {
+                        fwFastq.write(fwReads.toString());
+                        fwReads.setLength(0);
+                    }
+                    if (rwReads.length() > flushThresh) {
+                        rwFastq.write(rwReads.toString());
+                        rwReads.setLength(0);
+                    }
                 }
             }
+            mapInfo.write(readInfo.toString());
+            fwFastq.write(fwReads.toString());
+            rwFastq.write(rwReads.toString());
         } catch (IOException e) {
             e.printStackTrace();
             throw new RuntimeException(e);
