@@ -62,7 +62,7 @@ public class ReadSimulator {
         int exonLength;
         int temp1;
         int temp2;
-        int flushThresh = 2_000_000;
+        int flushThresh = 1_000_000;
         try(BufferedWriter fwFastq = new BufferedWriter(new FileWriter(outputDir+"/fw.fastq"), 65536);
             BufferedWriter rwFastq = new BufferedWriter(new FileWriter(outputDir+"/rw.fastq"), 65536);
             BufferedWriter mapInfo = new BufferedWriter(new FileWriter(outputDir+"/read.mappinginfo"), 65536))
@@ -181,14 +181,6 @@ public class ReadSimulator {
                     rwReads.append('+').append(id).append('\n');
                     rwReads.append("I".repeat(readLength)).append('\n');
 
-                    endWrite = System.nanoTime();
-                    totalWrite += (endWrite - startWrite) / 1_000_000_000.0;
-                    fwMut.setLength(0);
-                    rwMut.setLength(0);
-                    fwRegion.setLength(0);
-                    rwRegion.setLength(0);
-                    id++;
-
                     if (readInfo.length() > flushThresh) {
                         mapInfo.write(readInfo.toString());
                         readInfo.setLength(0);
@@ -201,11 +193,21 @@ public class ReadSimulator {
                         rwFastq.write(rwReads.toString());
                         rwReads.setLength(0);
                     }
+                    endWrite = System.nanoTime();
+                    totalWrite += (endWrite - startWrite) / 1_000_000_000.0;
+                    fwMut.setLength(0);
+                    rwMut.setLength(0);
+                    fwRegion.setLength(0);
+                    rwRegion.setLength(0);
+                    id++;
                 }
             }
+            startWrite =  System.nanoTime();
             mapInfo.write(readInfo.toString());
             fwFastq.write(fwReads.toString());
             rwFastq.write(rwReads.toString());
+            endWrite = System.nanoTime();
+            totalWrite += (endWrite - startWrite) / 1_000_000_000.0;
         } catch (IOException e) {
             e.printStackTrace();
             throw new RuntimeException(e);
