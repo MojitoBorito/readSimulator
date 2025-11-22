@@ -63,9 +63,10 @@ public class ReadSimulator {
         int temp1;
         int temp2;
         int flushThresh = 1_000_000;
-        try(BufferedWriter fwFastq = new BufferedWriter(new FileWriter(outputDir+"/fw.fastq"), 65536);
-            BufferedWriter rwFastq = new BufferedWriter(new FileWriter(outputDir+"/rw.fastq"), 65536);
-            BufferedWriter mapInfo = new BufferedWriter(new FileWriter(outputDir+"/read.mappinginfo"), 65536))
+        String qualityString = "I".repeat(readLength);
+        try(BufferedWriter fwFastq = new BufferedWriter(new FileWriter(outputDir+"/fw.fastq"), 262144);
+            BufferedWriter rwFastq = new BufferedWriter(new FileWriter(outputDir+"/rw.fastq"), 262144);
+            BufferedWriter mapInfo = new BufferedWriter(new FileWriter(outputDir+"/read.mappinginfo"), 262144))
         {
             mapInfo.write("readid\tchr\tgene\ttranscript\tt_fw_regvec\tt_rw_regvec\tfw_regvec\trw_regvec\tfw_mut\trw_mut\n");
             for (Transcript transcript : readCounts.transcripts) {
@@ -174,12 +175,12 @@ public class ReadSimulator {
                     fwReads.append('@').append(id).append('\n');
                     fwReads.append(fwRead).append('\n');
                     fwReads.append('+').append(id).append('\n');
-                    fwReads.append("I".repeat(readLength)).append('\n');
+                    fwReads.append(qualityString).append('\n');
 
                     rwReads.append('@').append(id).append('\n');
                     rwReads.append(rwRead).append('\n');
                     rwReads.append('+').append(id).append('\n');
-                    rwReads.append("I".repeat(readLength)).append('\n');
+                    rwReads.append(qualityString).append('\n');
 
                     if (readInfo.length() > flushThresh) {
                         mapInfo.write(readInfo.toString());
